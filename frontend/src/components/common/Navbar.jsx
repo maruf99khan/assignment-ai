@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X, Search, Ticket, LayoutDashboard, LogOut, UserRound, ShieldCheck } from "lucide-react";
 import Logo from "./Logo";
 import Avatar from "../ui/Avatar";
@@ -15,8 +15,14 @@ const NAV_LINKS = [
 export default function Navbar() {
   const { isAuthenticated, isAdmin, profile, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  // Close the mobile menu on route change (including browser back/forward).
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);

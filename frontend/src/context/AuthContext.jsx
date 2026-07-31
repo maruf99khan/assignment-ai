@@ -20,6 +20,7 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(null);
   const [initializing, setInitializing] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [authError, setAuthError] = useState(null);
 
   // Track the Firebase auth state.
   useEffect(() => {
@@ -31,6 +32,7 @@ export function AuthProvider({ children }) {
       setFirebaseUser(user);
       if (!user) {
         setProfile(null);
+        setAuthError(null);
         setInitializing(false);
       }
     });
@@ -39,23 +41,33 @@ export function AuthProvider({ children }) {
 
   // Fetch the app profile whenever the Firebase user changes.
   useEffect(() => {
-    if (!firebaseUser) return undefined;
+    if (!firebaseUser) {
+      setProfile(null);
+      setAuthError(null);
+      return undefined;
+    }
 
     let active = true;
     createSession()
       .then((p) => {
-        if (active) setProfile(p);
+        if (active) {
+          setProfile(p);
+          setAuthError(null);
+        }
       })
       .catch((err) => {
         if (!active) return;
         const status = err?.response?.status;
+        let message;
         if (status === 503) {
-          toast.error("Backend authentication is not configured yet. Check the backend service account.");
+          message = "Backend authentication is not configured yet. Check the backend service account.";
         } else if (status === 401) {
-          toast.error("Your session is invalid. Please sign in again.");
+          message = "Your session is invalid. Please sign in again.";
         } else {
-          toast.error(getApiError(err, "Could not load your profile from the server."));
+          message = getApiError(err, "Could not load your profile from the server.");
         }
+        toast.error(message);
+        setAuthError(message);
       })
       .finally(() => {
         if (active) setInitializing(false);
@@ -147,6 +159,7 @@ export function AuthProvider({ children }) {
     isAdmin: profile?.role === "admin",
     initializing,
     busy,
+    authError,
     login,
     register,
     loginWithGoogleAccount,

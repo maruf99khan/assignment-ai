@@ -16,6 +16,8 @@ export default function GoogleButton({ label }) {
   const { loginWithGoogleAccount, busy } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  // Relies on the parent page forwarding `location.state` (the `from` target)
+  // — Login and Register both carry it through their cross-links.
   const from = location.state?.from || "/dashboard";
 
   const handle = async () => {

@@ -42,6 +42,8 @@ export default function App() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/events" element={<Events />} />
             <Route path="/events/:id" element={<EventDetail />} />
+            <Route path="/forbidden" element={<Forbidden />} />
+            <Route path="*" element={<NotFound />} />
           </Route>
 
           {/* Auth */}
@@ -77,10 +79,6 @@ export default function App() {
             <Route path="users" element={<AdminUsers />} />
             <Route path="messages" element={<AdminMessages />} />
           </Route>
-
-          {/* Errors */}
-          <Route path="/forbidden" element={<Forbidden />} />
-          <Route path="*" element={<NotFound />} />
           </Routes>
         </ErrorBoundary>
 

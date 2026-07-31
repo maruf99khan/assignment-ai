@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { UserRound, Mail, KeyRound, Eye, EyeOff, Sparkles } from "lucide-react";
 import AuthLayout from "../../layouts/AuthLayout";
@@ -12,6 +12,8 @@ import { useAuth } from "../../context/AuthContext";
 export default function Register() {
   const { register, busy, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from || "/dashboard";
 
   const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "" });
   const [errors, setErrors] = useState({});
@@ -39,7 +41,7 @@ export default function Register() {
     try {
       await register(form.name.trim(), form.email, form.password);
       toast.success("Account created — welcome to Happening!");
-      navigate("/dashboard", { replace: true });
+      navigate(from, { replace: true });
     } catch (err) {
       toast.error(err.message);
     }
@@ -159,7 +161,7 @@ export default function Register() {
 
       <p className="mt-8 text-center text-sm text-ink-soft">
         Already have an account?{" "}
-        <Link to="/login" className="font-semibold text-flame hover:underline">
+        <Link to="/login" state={location.state} className="font-semibold text-flame hover:underline">
           Sign in
         </Link>
       </p>

@@ -133,12 +133,26 @@ describe("App — signed-in flows (regression: blank dashboard)", () => {
   });
 
   it("user dashboard renders bookings", async () => {
+    vi.mocked(createSession).mockResolvedValueOnce({
+      _id: "u2",
+      name: "Tanvir Hasan",
+      email: "user@happening.dev",
+      role: "user",
+      isActive: true,
+    });
     render(<App />);
     expect(await screen.findByRole("heading", { name: /my bookings/i })).toBeInTheDocument();
     expect(await screen.findByText(/chattogram rock fest/i)).toBeInTheDocument();
   });
 
   it("profile page renders", async () => {
+    vi.mocked(createSession).mockResolvedValueOnce({
+      _id: "u2",
+      name: "Tanvir Hasan",
+      email: "user@happening.dev",
+      role: "user",
+      isActive: true,
+    });
     render(<App />);
     await screen.findByRole("heading", { name: /my bookings/i });
   });
@@ -175,6 +189,24 @@ describe("App — signed-in flows (regression: blank dashboard)", () => {
     render(<App />);
     expect(await screen.findByRole("heading", { name: /^messages$/i })).toBeInTheDocument();
     expect(await screen.findByText(/kamrul bhuiyan/i)).toBeInTheDocument();
+  });
+
+  it("admins visiting /dashboard are redirected to /admin", async () => {
+    goTo("/dashboard");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: /^overview$/i })).toBeInTheDocument();
+  });
+
+  it("admin session failure shows an inline error instead of /forbidden", async () => {
+    goTo("/admin");
+    vi.mocked(createSession).mockRejectedValueOnce({
+      response: { status: 503, data: { message: "Server authentication is not configured." } },
+    });
+    render(<App />);
+    expect(
+      await screen.findByRole("heading", { name: /could not verify your session/i })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /go to sign in/i })).toBeInTheDocument();
   });
 
   it("backend auth failure shows a visible error toast, never a blank page", async () => {

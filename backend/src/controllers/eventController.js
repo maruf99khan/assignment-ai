@@ -52,7 +52,14 @@ export const getEvents = asyncHandler(async (req, res) => {
   const includePast =
     req.user?.role === "admin" && (req.query.includePast === "1" || req.query.includePast === "true");
   if (!includePast) {
-    filter.date = { ...(filter.date || {}), $gte: new Date() };
+    // Keep the stricter of the user's ?dateFrom and "now" so one filter
+    // never silently discards the other.
+    const floor = new Date();
+    const existing = filter.date?.$gte;
+    filter.date = {
+      ...(filter.date || {}),
+      $gte: existing && existing > floor ? existing : floor,
+    };
   }
 
   const [events, total] = await Promise.all([

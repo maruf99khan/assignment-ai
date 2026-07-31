@@ -10,18 +10,11 @@ const api = axios.create({
  * If the backend rejects the token (401), refresh it once and retry —
  * this keeps long sessions alive without asking the user to re-login.
  */
-let tokenPromise = null;
-
 const getToken = async () => {
   const { auth } = await import("../firebase/auth");
   const user = auth.currentUser;
   if (!user) return null;
-  if (!tokenPromise) {
-    tokenPromise = user.getIdToken().finally(() => {
-      tokenPromise = null;
-    });
-  }
-  return tokenPromise;
+  return user.getIdToken();
 };
 
 api.interceptors.request.use(async (config) => {
@@ -30,25 +23,33 @@ api.interceptors.request.use(async (config) => {
   return config;
 });
 
-let refreshing = false;
+// Shared promise so concurrent 401s all await the same token refresh and retry.
+let refreshPromise = null;
 
 api.interceptors.response.use(
   (res) => res,
   async (error) => {
     const original = error.config;
-    if (error.response?.status === 401 && !original._retry && !refreshing) {
+    if (error.response?.status === 401 && !original._retry) {
       original._retry = true;
-      refreshing = true;
       try {
-        const { auth } = await import("../firebase/auth");
-        await auth.currentUser?.getIdToken(true);
+        if (!refreshPromise) {
+          const { auth } = await import("../firebase/auth");
+          const user = auth.currentUser;
+          if (!user) {
+            window.dispatchEvent(new CustomEvent("auth:expired"));
+            return Promise.reject(error);
+          }
+          refreshPromise = user.getIdToken(true).finally(() => {
+            refreshPromise = null;
+          });
+        }
+        await refreshPromise;
         const token = await getToken();
         if (token) original.headers.Authorization = `Bearer ${token}`;
         return api(original);
       } catch {
         window.dispatchEvent(new CustomEvent("auth:expired"));
-      } finally {
-        refreshing = false;
       }
     }
     return Promise.reject(error);

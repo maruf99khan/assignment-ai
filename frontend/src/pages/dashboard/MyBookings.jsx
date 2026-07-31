@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Ticket, CalendarX2, Star, ArrowRight } from "lucide-react";
 import { bookingService } from "../../services";
@@ -12,10 +12,18 @@ import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import BookingStatusBadge from "../../components/common/BookingStatusBadge";
 import { DateBlock } from "../../components/common/EventCard";
 import { formatMoney, formatDateFull, isUpcoming } from "../../utils/format";
+import { useAuth } from "../../context/AuthContext";
 
 export default function MyBookings() {
+  const { isAdmin } = useAuth();
+  const navigate = useNavigate();
   const { data: bookings, loading, error, refetch } = useFetch(() => bookingService.mine(), []);
   const [cancelling, setCancelling] = useState(null);
+
+  // Admins belong on /admin — take them there instead of the user dashboard.
+  useEffect(() => {
+    if (isAdmin) navigate("/admin", { replace: true });
+  }, [isAdmin, navigate]);
 
   const cancel = async (id) => {
     setCancelling(id);
