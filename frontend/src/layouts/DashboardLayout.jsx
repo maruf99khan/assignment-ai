@@ -1,6 +1,5 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard,
   Ticket,
   Star,
   UserRound,
@@ -10,6 +9,7 @@ import {
   Mail,
   BarChart3,
   ShieldCheck,
+  Home,
 } from "lucide-react";
 import Avatar from "../components/ui/Avatar";
 import { useAuth } from "../context/AuthContext";
@@ -62,6 +62,10 @@ export default function DashboardLayout() {
               {item.label}
             </NavLink>
           ))}
+          <NavLink to="/" className={linkClass} aria-label="Back to the public site">
+            <Home size={17} aria-hidden />
+            Back to site
+          </NavLink>
         </nav>
         <div className="border-t border-ink/8 p-4">
           <div className="flex items-center gap-3">
@@ -90,6 +94,13 @@ export default function DashboardLayout() {
           <Avatar name={profile?.name} photoURL={profile?.photoURL} size={30} />
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-2.5" aria-label="Dashboard mobile">
+          <NavLink
+            to="/"
+            className="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium bg-paper-dark text-ink-soft"
+            aria-label="Back to the public site"
+          >
+            <Home size={14} /> Back to site
+          </NavLink>
           {nav.map((item) => (
             <NavLink
               key={item.to}

@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
+    "build": "npm --prefix ../frontend install && npm --prefix ../frontend run build",
     "seed": "node scripts/seed.js",
     "smoke": "node scripts/smoke.js",
     "qa": "node scripts/qa-edge.js",
