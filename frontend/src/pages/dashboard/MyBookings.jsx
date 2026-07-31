@@ -31,7 +31,9 @@ export default function MyBookings() {
   };
 
   if (loading) return <RowSkeleton count={4} />;
-  if (error) return <ErrorState error={error} onRetry={refetch} />;
+  if (error || !Array.isArray(bookings)) {
+    return <ErrorState error={error || new Error("Could not load your bookings.")} onRetry={refetch} />;
+  }
 
   return (
     <div className="space-y-6">

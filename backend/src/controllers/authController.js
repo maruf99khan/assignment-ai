@@ -1,4 +1,4 @@
-import admin from "../config/firebase.js";
+import admin, { isFirebaseConfigured } from "../config/firebase.js";
 import User from "../models/User.js";
 import AppError from "../utils/AppError.js";
 import asyncHandler from "../utils/asyncHandler.js";
@@ -14,6 +14,13 @@ export const createSession = asyncHandler(async (req, res) => {
 
   if (!idToken || typeof idToken !== "string") {
     throw new AppError(422, "idToken is required");
+  }
+
+  if (!isFirebaseConfigured()) {
+    throw new AppError(
+      503,
+      "Server authentication is not configured. Set FIREBASE_SERVICE_ACCOUNT (or GOOGLE_APPLICATION_CREDENTIALS) in backend/.env."
+    );
   }
 
   let decoded;

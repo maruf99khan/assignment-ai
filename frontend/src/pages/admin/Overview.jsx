@@ -34,7 +34,7 @@ export default function AdminOverview() {
   const { data, loading, error, refetch } = useFetch(() => analyticsService.overview(), []);
 
   if (loading) return <OverviewSkeleton />;
-  if (error) return <ErrorState error={error} onRetry={refetch} />;
+  if (error || !data) return <ErrorState error={error || new Error("The analytics feed returned no data.")} onRetry={refetch} />;
 
   const { kpis, categoryStats, bookingsByMonth, topEvents, recentBookings } = data;
 

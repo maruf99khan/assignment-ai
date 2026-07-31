@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { AuthProvider } from "./context/AuthContext";
 import ScrollToTop from "./components/common/ScrollToTop";
+import ErrorBoundary from "./components/common/ErrorBoundary";
 import { RequireAuth, RequireAdmin } from "./components/common/Guards";
 
 import PublicLayout from "./layouts/PublicLayout";
@@ -32,7 +33,8 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <ScrollToTop />
-        <Routes>
+        <ErrorBoundary>
+          <Routes>
           {/* Public */}
           <Route element={<PublicLayout />}>
             <Route path="/" element={<Home />} />
@@ -79,7 +81,8 @@ export default function App() {
           {/* Errors */}
           <Route path="/forbidden" element={<Forbidden />} />
           <Route path="*" element={<NotFound />} />
-        </Routes>
+          </Routes>
+        </ErrorBoundary>
 
         <Toaster
           position="top-center"

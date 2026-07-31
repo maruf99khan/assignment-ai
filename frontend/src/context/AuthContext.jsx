@@ -47,8 +47,14 @@ export function AuthProvider({ children }) {
         if (active) setProfile(p);
       })
       .catch((err) => {
-        if (active && err?.response?.status === 503) {
-          toast.error("Backend authentication is not configured yet.");
+        if (!active) return;
+        const status = err?.response?.status;
+        if (status === 503) {
+          toast.error("Backend authentication is not configured yet. Check the backend service account.");
+        } else if (status === 401) {
+          toast.error("Your session is invalid. Please sign in again.");
+        } else {
+          toast.error(getApiError(err, "Could not load your profile from the server."));
         }
       })
       .finally(() => {
@@ -59,6 +65,16 @@ export function AuthProvider({ children }) {
       active = false;
     };
   }, [firebaseUser]);
+
+  // Global handler: the API interceptor fires this when a token refresh fails.
+  useEffect(() => {
+    const onExpired = () => {
+      toast.error("Your session expired. Please sign in again.");
+      firebaseSignOut(auth).catch(() => {});
+    };
+    window.addEventListener("auth:expired", onExpired);
+    return () => window.removeEventListener("auth:expired", onExpired);
+  }, []);
 
   const login = useCallback(
     async (email, password) => {
