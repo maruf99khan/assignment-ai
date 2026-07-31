@@ -69,8 +69,10 @@ happening/
 │  ├─ scripts/
 │  │  ├─ seed.js                # sample data (users, events, bookings, reviews, messages)
 │  │  ├─ smoke.js               # boots the API against an in-memory Mongo and checks endpoints
+│  │  ├─ qa-edge.js             # deep QA: validation, guards, boundaries, HTTP behaviour (57 checks)
 │  │  ├─ verify-seed.js         # runs seed.js and asserts the seeded dataset
-│  │  └─ verify-analytics.js    # runs seed.js and asserts analytics/aggregations/business rules
+│  │  ├─ verify-analytics.js    # runs seed.js and asserts analytics/aggregations/business rules
+│  │  └─ boot-check.js          # full-stack boot: API + seed + built frontend
 │  └─ src/
 │     ├─ server.js / app.js     # entry point + express wiring
 │     ├─ config/                # db (mongoose), firebase (admin SDK)
@@ -175,14 +177,24 @@ cd frontend && npm run dev
 
 ### 4.5 Verify the backend without a live database
 
-The repo ships three self-contained check scripts that boot an in-memory MongoDB
+The repo ships four self-contained check scripts that boot an in-memory MongoDB
 (`mongodb-memory-server` — no install needed beyond `npm install`):
 
 ```bash
 cd backend
 npm run smoke            # boots the API, checks 15 public-endpoint behaviors
+npm run qa               # deep QA: validation, guards, pagination, business-rule boundaries, rate limits (57 checks)
 npm run verify-seed      # runs seed.js, asserts the seeded dataset
 npm run verify-analytics # runs seed.js, asserts aggregations + business rules (16 checks)
+npm run boot-check       # full-stack boot: API + seed + built frontend dist
+```
+
+The frontend has unit + contract tests (Vitest — the contract tests pin every
+service method to its exact backend route):
+
+```bash
+cd frontend
+npm test                 # 42 tests: format helpers, API error mapping, service↔route contract
 ```
 
 ---

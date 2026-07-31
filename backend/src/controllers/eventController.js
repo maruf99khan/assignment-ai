@@ -48,7 +48,10 @@ export const getEvents = asyncHandler(async (req, res) => {
     filter.price = { $lte: Number(req.query.priceMax) };
   }
 
-  if (!(req.query.includePast === "1" || req.query.includePast === "true")) {
+  // Past events stay visible only to admins (via ?includePast=1).
+  const includePast =
+    req.user?.role === "admin" && (req.query.includePast === "1" || req.query.includePast === "true");
+  if (!includePast) {
     filter.date = { ...(filter.date || {}), $gte: new Date() };
   }
 

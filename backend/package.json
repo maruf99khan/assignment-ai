@@ -8,7 +8,11 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "seed": "node scripts/seed.js",
-    "smoke": "node scripts/smoke.js"
+    "smoke": "node scripts/smoke.js",
+    "qa": "node scripts/qa-edge.js",
+    "verify-seed": "node scripts/verify-seed.js",
+    "verify-analytics": "node scripts/verify-analytics.js",
+    "boot-check": "node scripts/boot-check.js"
   },
   "engines": {
     "node": ">=18"
