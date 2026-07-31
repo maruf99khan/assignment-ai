@@ -188,6 +188,33 @@ describe("App — signed-in flows (regression: blank dashboard)", () => {
   });
 });
 
+describe("App — public pages", () => {
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("events page renders event cards from the real envelope shape", async () => {
+    goTo("/events");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: /all events/i })).toBeInTheDocument();
+    expect(await screen.findByText(/chattogram rock fest/i)).toBeInTheDocument();
+    expect(screen.getByText(/12/)).toBeInTheDocument();
+  });
+
+  it("events page survives a response without a data key", async () => {
+    const api = (await import("./services/api")).default;
+    api.get.mockImplementation((url) =>
+      Promise.resolve({ data: url.startsWith("/events") && !url.includes("meta") ? { success: true } : { success: true, data: [] } })
+    );
+    goTo("/events");
+    render(<App />);
+    await screen.findByRole("heading", { name: /all events/i });
+    // The results branch must render the empty state — not crash into the boundary.
+    expect(await screen.findByText(/no events match your search/i)).toBeInTheDocument();
+  });
+});
+
 describe("ErrorBoundary", () => {
   const Bomb = () => {
     throw new Error("kaboom");
