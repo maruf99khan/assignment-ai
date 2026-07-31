@@ -35,11 +35,18 @@ export const createSession = asyncHandler(async (req, res) => {
     provider: decoded.firebase?.sign_in_provider === "google.com" ? "google" : "password",
   };
 
-  const user = await User.findOneAndUpdate(
-    { firebaseUid: decoded.uid },
-    { $set: payload },
-    { new: true, upsert: true, setDefaultsOnInsert: true }
-  );
+  // Claim a seeded demo profile with the same email if it exists,
+  // otherwise create a fresh account.
+  let user = await User.findOne({ firebaseUid: decoded.uid });
+  if (!user) {
+    user = await User.findOne({ email, firebaseUid: { $regex: /^seed:/ } });
+  }
+  if (user) {
+    user.set({ ...payload, firebaseUid: decoded.uid });
+  } else {
+    user = new User({ ...payload, firebaseUid: decoded.uid });
+  }
+  await user.save();
 
   if (!user.isActive) {
     throw new AppError(403, "This account has been deactivated. Please contact support.");

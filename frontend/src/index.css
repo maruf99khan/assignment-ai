@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-flame text-white;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-flame ring-offset-2 ring-offset-paper;
+  }
+}
+
+@layer components {
+  /* Ticket-stub card with a perforated edge */
+  .ticket-notch {
+    @apply relative;
+  }
+  .ticket-notch::before,
+  .ticket-notch::after {
+    content: "";
+    @apply absolute bottom-0 top-0 z-10 hidden w-3 -translate-y-0 md:block;
+    background: radial-gradient(circle at center, var(--notch-bg, #fff) 0 100%);
+  }
+}
+
+/* Skeleton shimmer */
+.skeleton {
+  @apply relative overflow-hidden rounded-md bg-paper-dark;
+}
+.skeleton::after {
+  content: "";
+  @apply absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/70 to-transparent;
+}
+
+/* Custom scrollbar (webkit) — subtle */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d6cdc0;
+  border-radius: 8px;
+  border: 2px solid #faf6f0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #c4b9a8;
+}

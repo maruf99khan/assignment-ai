@@ -7,12 +7,14 @@ import {
   updateReview,
   deleteReview,
   getMyReviews,
+  getLatestReviews,
 } from "../controllers/reviewController.js";
 
 const router = Router();
 
 // Public
 router.get("/events/:eventId/reviews", getEventReviews);
+router.get("/latest", getLatestReviews);
 
 // Authenticated (user)
 router.post(

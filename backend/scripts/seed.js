@@ -20,17 +20,17 @@ import Message from "../src/models/Message.js";
 const DEMO_PASSWORD = "Demo@1234";
 
 const users = [
-  { name: "Ayesha Rahman", email: "admin@happening.dev", role: "admin", provider: "password" },
-  { name: "Tanvir Hasan", email: "user@happening.dev", role: "user", provider: "password" },
-  { name: "Nusrat Jahan", email: "nusrat.jahan@gmail.com", role: "user", provider: "google" },
-  { name: "Rafiul Karim", email: "rafi.karim@gmail.com", role: "user", provider: "google" },
-  { name: "Sadia Islam", email: "sadia.islam@gmail.com", role: "user", provider: "google" },
-  { name: "Mehedi Hassan", email: "mehedi.hassan@gmail.com", role: "user", provider: "google" },
-  { name: "Farhana Akter", email: "farhana.akter@gmail.com", role: "user", provider: "google" },
-  { name: "Imran Hossain", email: "imran.hossain@gmail.com", role: "user", provider: "google" },
-  { name: "Tasnim Chowdhury", email: "tasnim.chow@gmail.com", role: "user", provider: "google" },
-  { name: "Arif Mahmud", email: "arif.mahmud@gmail.com", role: "user", provider: "google" },
-  { name: "Sharmin Sultana", email: "sharmin.sultana@gmail.com", role: "admin", provider: "google" },
+  { name: "Ayesha Rahman", email: "admin@happening.dev", role: "admin", provider: "password", firebaseUid: "seed:admin@happening.dev" },
+  { name: "Tanvir Hasan", email: "user@happening.dev", role: "user", provider: "password", firebaseUid: "seed:user@happening.dev" },
+  { name: "Nusrat Jahan", email: "nusrat.jahan@gmail.com", role: "user", provider: "google", firebaseUid: "seed:nusrat.jahan@gmail.com" },
+  { name: "Rafiul Karim", email: "rafi.karim@gmail.com", role: "user", provider: "google", firebaseUid: "seed:rafi.karim@gmail.com" },
+  { name: "Sadia Islam", email: "sadia.islam@gmail.com", role: "user", provider: "google", firebaseUid: "seed:sadia.islam@gmail.com" },
+  { name: "Mehedi Hassan", email: "mehedi.hassan@gmail.com", role: "user", provider: "google", firebaseUid: "seed:mehedi.hassan@gmail.com" },
+  { name: "Farhana Akter", email: "farhana.akter@gmail.com", role: "user", provider: "google", firebaseUid: "seed:farhana.akter@gmail.com" },
+  { name: "Imran Hossain", email: "imran.hossain@gmail.com", role: "user", provider: "google", firebaseUid: "seed:imran.hossain@gmail.com" },
+  { name: "Tasnim Chowdhury", email: "tasnim.chow@gmail.com", role: "user", provider: "google", firebaseUid: "seed:tasnim.chow@gmail.com" },
+  { name: "Arif Mahmud", email: "arif.mahmud@gmail.com", role: "user", provider: "google", firebaseUid: "seed:arif.mahmud@gmail.com" },
+  { name: "Sharmin Sultana", email: "sharmin.sultana@gmail.com", role: "admin", provider: "google", firebaseUid: "seed:sharmin.sultana@gmail.com" },
 ];
 
 const ev = (title, category, venue, city, date, time, price, capacity, description, highlights, daysFromNow, extra = {}) => ({
@@ -286,9 +286,6 @@ async function main() {
         status: isCancelled ? "cancelled" : "confirmed",
         createdAt: isPast ? event.date : daysAgo(1 + ((ui + b) % 6)),
       });
-    }
-    if (isPast) {
-      // Leave a review for past events.
     }
   });
 

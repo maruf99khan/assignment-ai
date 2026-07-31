@@ -90,6 +90,18 @@ export const deleteReview = asyncHandler(async (req, res) => {
   noContent(res);
 });
 
+/** GET /api/reviews/latest — public: newest reviews (home page strip). */
+export const getLatestReviews = asyncHandler(async (req, res) => {
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 6, 1), 12);
+  const reviews = await Review.find()
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .populate("user", "name photoURL")
+    .populate("event", "title category city _id")
+    .lean();
+  ok(res, reviews);
+});
+
 /** GET /api/reviews/me — user: own reviews (for the dashboard). */
 export const getMyReviews = asyncHandler(async (req, res) => {
   const reviews = await Review.find({ user: req.user._id })
@@ -99,4 +111,4 @@ export const getMyReviews = asyncHandler(async (req, res) => {
   ok(res, reviews);
 });
 
-export default { getEventReviews, createReview, updateReview, deleteReview, getMyReviews };
+export default { getEventReviews, createReview, updateReview, deleteReview, getMyReviews, getLatestReviews };

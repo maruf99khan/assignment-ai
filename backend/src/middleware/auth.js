@@ -32,13 +32,25 @@ export const protect = asyncHandler(async (req, _res, next) => {
 
   if (!user) {
     // First-time sign-in (e.g. Google login): create the local profile.
-    user = await User.create({
-      firebaseUid: decoded.uid,
-      name: decoded.name || (decoded.email || "").split("@")[0] || "New member",
-      email: decoded.email || `${decoded.uid}@firebase.local`,
-      photoURL: decoded.picture || "",
-      provider: decoded.firebase?.sign_in_provider === "google.com" ? "google" : "password",
-    });
+    // If a seeded demo profile already exists for this email, claim it
+    // so demo accounts keep their role/bookings.
+    const email = (decoded.email || "").toLowerCase();
+    user = await User.findOne({ email, firebaseUid: { $regex: /^seed:/ } });
+    if (user) {
+      user.firebaseUid = decoded.uid;
+      user.name = decoded.name || user.name;
+      user.photoURL = decoded.picture || user.photoURL;
+      user.provider = decoded.firebase?.sign_in_provider === "google.com" ? "google" : "password";
+      await user.save();
+    } else {
+      user = await User.create({
+        firebaseUid: decoded.uid,
+        name: decoded.name || (decoded.email || "").split("@")[0] || "New member",
+        email: email || `${decoded.uid}@firebase.local`,
+        photoURL: decoded.picture || "",
+        provider: decoded.firebase?.sign_in_provider === "google.com" ? "google" : "password",
+      });
+    }
   }
 
   if (!user.isActive) {

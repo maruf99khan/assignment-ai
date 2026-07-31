@@ -1,0 +1,155 @@
+import { createContext, useContext, useEffect, useState, useCallback } from "react";
+import toast from "react-hot-toast";
+import {
+  auth,
+  isFirebaseConfigured,
+  registerWithEmail,
+  loginWithEmail,
+  loginWithGoogle,
+  createSession,
+  onAuthStateChanged,
+  signOut as firebaseSignOut,
+} from "../services/auth";
+import { userService } from "../services";
+import { getApiError } from "../services/api";
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [firebaseUser, setFirebaseUser] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [initializing, setInitializing] = useState(true);
+  const [busy, setBusy] = useState(false);
+
+  // Track the Firebase auth state.
+  useEffect(() => {
+    if (!isFirebaseConfigured) {
+      setInitializing(false);
+      return undefined;
+    }
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setFirebaseUser(user);
+      if (!user) {
+        setProfile(null);
+        setInitializing(false);
+      }
+    });
+    return unsubscribe;
+  }, []);
+
+  // Fetch the app profile whenever the Firebase user changes.
+  useEffect(() => {
+    if (!firebaseUser) return undefined;
+
+    let active = true;
+    createSession()
+      .then((p) => {
+        if (active) setProfile(p);
+      })
+      .catch((err) => {
+        if (active && err?.response?.status === 503) {
+          toast.error("Backend authentication is not configured yet.");
+        }
+      })
+      .finally(() => {
+        if (active) setInitializing(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [firebaseUser]);
+
+  const refreshProfile = useCallback(async () => {
+    const p = await userService.me();
+    setProfile(p);
+    return p;
+  }, []);
+
+  const login = useCallback(
+    async (email, password) => {
+      setBusy(true);
+      try {
+        await loginWithEmail(email, password);
+      } catch (err) {
+        const map = {
+          "auth/invalid-credential": "Wrong email or password.",
+          "auth/user-not-found": "No account found with this email.",
+          "auth/wrong-password": "Wrong password.",
+          "auth/too-many-requests": "Too many attempts — try again in a minute.",
+        };
+        throw new Error(map[err.code] || err.message);
+      } finally {
+        setBusy(false);
+      }
+    },
+    []
+  );
+
+  const register = useCallback(async (name, email, password) => {
+    setBusy(true);
+    try {
+      await registerWithEmail(name, email, password);
+    } catch (err) {
+      const map = {
+        "auth/email-already-in-use": "An account with this email already exists.",
+        "auth/weak-password": "Password must be at least 6 characters.",
+        "auth/invalid-email": "Please enter a valid email address.",
+      };
+      throw new Error(map[err.code] || err.message);
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  const loginWithGoogleAccount = useCallback(async () => {
+    setBusy(true);
+    try {
+      await loginWithGoogle();
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  const logout = useCallback(async () => {
+    await firebaseSignOut(auth);
+  }, []);
+
+  const updateProfile = useCallback(
+    async (payload) => {
+      try {
+        const updated = await userService.updateMe(payload);
+        setProfile(updated);
+        toast.success("Profile updated");
+        return updated;
+      } catch (err) {
+        toast.error(getApiError(err));
+        throw err;
+      }
+    },
+    []
+  );
+
+  const value = {
+    firebaseUser,
+    profile,
+    isAuthenticated: Boolean(firebaseUser),
+    isAdmin: profile?.role === "admin",
+    initializing,
+    busy,
+    login,
+    register,
+    loginWithGoogleAccount,
+    logout,
+    refreshProfile,
+    updateProfile,
+  };
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>");
+  return ctx;
+}
