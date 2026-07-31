@@ -267,7 +267,7 @@ async function main() {
     capacity: e.capacity,
     highlights: e.highlights,
     status: "published",
-    imageUrl: `https://picsum.photos/seed/happening-${e.title.split(" ")[0].toLowerCase()}/800/500`,
+    imageUrl: `/images/events/happening-${e.title.split(" ")[0].toLowerCase()}.jpg`,
     organizer: organizer._id,
   }));
 
@@ -285,7 +285,7 @@ async function main() {
       description: "A community event organized by Happening partners.",
       highlights: [],
       status: "published",
-      imageUrl: `https://picsum.photos/seed/happening-past-${e.title.split(" ")[0].toLowerCase()}/800/500`,
+      imageUrl: `/images/events/happening-past-${e.title.split(" ")[0].toLowerCase()}.jpg`,
       organizer: organizer._id,
     }))
   );
