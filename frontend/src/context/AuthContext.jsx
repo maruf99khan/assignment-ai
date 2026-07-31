@@ -60,12 +60,6 @@ export function AuthProvider({ children }) {
     };
   }, [firebaseUser]);
 
-  const refreshProfile = useCallback(async () => {
-    const p = await userService.me();
-    setProfile(p);
-    return p;
-  }, []);
-
   const login = useCallback(
     async (email, password) => {
       setBusy(true);
@@ -141,7 +135,6 @@ export function AuthProvider({ children }) {
     register,
     loginWithGoogleAccount,
     logout,
-    refreshProfile,
     updateProfile,
   };
 

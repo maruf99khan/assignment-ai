@@ -120,7 +120,7 @@ export function EventRow({ event, right, onClick }) {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2 pl-15 sm:pl-0">
+        <div className="flex items-center gap-2 sm:pl-0">
           <Badge className={categoryColor(event.category)}>{event.category}</Badge>
           <span className={`text-sm font-semibold ${event.price === 0 ? "text-emerald-600" : "text-ink"}`}>
             {formatMoney(event.price)}

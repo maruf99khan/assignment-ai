@@ -12,8 +12,6 @@ import ErrorState from "../../components/ui/ErrorState";
 import Pagination from "../../components/ui/Pagination";
 import { categoryColor } from "../../utils/format";
 
-const QUERY_KEYS = ["q", "category", "city"];
-
 export default function Events() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -26,6 +24,11 @@ export default function Events() {
 
   const [input, setInput] = useState(q);
   const debouncedQ = useDebounce(input, 350);
+
+  // Keep the input in sync with the URL when navigating back/forward.
+  useEffect(() => {
+    setInput(q);
+  }, [q]);
 
   // Sync the debounced input back into the URL (replaces URLSearchParams wholesale).
   useEffect(() => {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Eye, EyeOff, Mail, KeyRound, Quote } from "lucide-react";
 import AuthLayout from "../../layouts/AuthLayout";
@@ -21,8 +21,7 @@ export default function Login() {
 
   // Already signed in → skip the form.
   if (isAuthenticated) {
-    navigate(from, { replace: true });
-    return null;
+    return <Navigate to={from} replace />;
   }
 
   const setField = (key) => (e) => {

@@ -318,7 +318,7 @@ export default function Home() {
             {[
               { value: eventsData.meta?.total ?? 0, label: "events listed" },
               { value: cities?.length ?? 0, label: "cities covered" },
-              { value: reviews?.length ?? 0, label: "reviews from attendees" },
+              { value: reviews?.length ?? 0, label: "recent reviews" },
               { value: 3, label: "steps to a great night out" },
             ].map((s, i) => (
               <div key={s.label} className="flex flex-col items-center py-4 text-center">

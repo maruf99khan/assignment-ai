@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { UserRound, Mail, KeyRound, Eye, EyeOff, Sparkles } from "lucide-react";
 import AuthLayout from "../../layouts/AuthLayout";
@@ -18,8 +18,7 @@ export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
 
   if (isAuthenticated) {
-    navigate("/dashboard", { replace: true });
-    return null;
+    return <Navigate to="/dashboard" replace />;
   }
 
   const setField = (key) => (e) => {

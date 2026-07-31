@@ -21,19 +21,6 @@
   }
 }
 
-@layer components {
-  /* Ticket-stub card with a perforated edge */
-  .ticket-notch {
-    @apply relative;
-  }
-  .ticket-notch::before,
-  .ticket-notch::after {
-    content: "";
-    @apply absolute bottom-0 top-0 z-10 hidden w-3 -translate-y-0 md:block;
-    background: radial-gradient(circle at center, var(--notch-bg, #fff) 0 100%);
-  }
-}
-
 /* Skeleton shimmer */
 .skeleton {
   @apply relative overflow-hidden rounded-md bg-paper-dark;

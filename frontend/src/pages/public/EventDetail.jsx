@@ -179,7 +179,7 @@ export default function EventDetail() {
 
   const rating = event.rating || { average: 0, count: 0 };
   const seatsLeft = event.capacity - event.bookingsCount;
-  const canReview = Boolean(myBooking && !myReview && !finished);
+  const canReview = Boolean(myBooking && !myReview);
 
   return (
     <div className="animate-fade-in">

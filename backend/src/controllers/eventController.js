@@ -23,9 +23,10 @@ export const getEvents = asyncHandler(async (req, res) => {
   const { page, limit, skip } = getPagination(req.query);
   const filter = {};
 
+  // Admins see every status by default; public visitors only see published.
   if (req.user?.role === "admin" && req.query.status) {
     filter.status = req.query.status;
-  } else {
+  } else if (req.user?.role !== "admin") {
     filter.status = "published";
   }
 

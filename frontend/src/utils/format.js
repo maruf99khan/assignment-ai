@@ -18,11 +18,6 @@ export function formatDateFull(iso) {
   });
 }
 
-export function formatDateTime(iso, time) {
-  const date = formatDateFull(iso);
-  return time ? `${date} · ${time}` : date;
-}
-
 export function formatRelative(iso) {
   if (!iso) return "—";
   const diff = Date.now() - new Date(iso).getTime();
@@ -47,10 +42,6 @@ export function initials(name = "") {
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase())
     .join("");
-}
-
-export function slugify(text = "") {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
 
 export const CATEGORY_COLORS = {

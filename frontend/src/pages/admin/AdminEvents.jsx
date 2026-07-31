@@ -36,6 +36,7 @@ export default function AdminEvents() {
     const params = { page, limit: 8 };
     if (status) params.status = status;
     if (debouncedQuery.trim()) params.q = debouncedQuery.trim();
+    params.includePast = 1; // admins manage past events too
 
     eventService
       .list(params)
