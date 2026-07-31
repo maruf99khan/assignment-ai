@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { getApiError } from "./api";
+import api, { getApiError } from "./api";
+
+describe("axios instance", () => {
+  it("defaults baseURL to /api so the Vite proxy is actually used", () => {
+    expect(api.defaults.baseURL).toBe("/api");
+  });
+});
 
 describe("getApiError", () => {
   it("prefers the backend's message", () => {
