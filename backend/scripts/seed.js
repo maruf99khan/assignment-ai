@@ -159,6 +159,26 @@ const events = [
     ["15 acts", "Open mic sign-up", "Snacks served", "18+ show"],
     8
   ),
+  ev(
+    "Street Photography Masterclass",
+    "Workshop",
+    "Potenga Beach Art Deck",
+    "Chattogram",
+    14, "3:30 PM", 450, 30,
+    "A hands-on afternoon with photographer Sadia Islam: composition, golden-hour light and candid portraits on the beach. Bring any camera — even a phone works.",
+    ["Golden-hour shoot", "Phone-friendly", "Small group (max 30)", "Portfolio review"],
+    14
+  ),
+  ev(
+    "From Idea to Pitch: Startup Workshop",
+    "Workshop",
+    "IIUC Innovation Lab",
+    "Chattogram",
+    22, "10:00 AM", 0, 60,
+    "A half-day crash course on validating ideas, building a one-page business model and pitching in 90 seconds. Practical, messy and free — come with an idea.",
+    ["Idea validation", "Business model canvas", "90-second pitch drills", "Mentor feedback"],
+    22
+  ),
 ];
 
 const reviewSeeds = [
