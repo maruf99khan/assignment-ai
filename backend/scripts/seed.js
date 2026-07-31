@@ -10,7 +10,8 @@
  */
 import "dotenv/config";
 import mongoose from "mongoose";
-import admin, { isFirebaseConfigured } from "../src/config/firebase.js";
+import admin, { initFirebase, isFirebaseConfigured } from "../src/config/firebase.js";
+import { ensureWorkingDns } from "../src/config/db.js";
 import User from "../src/models/User.js";
 import Event from "../src/models/Event.js";
 import Booking from "../src/models/Booking.js";
@@ -188,6 +189,7 @@ function daysFromNow(n, hour = 12) {
 }
 
 async function seedFirebase() {
+  initFirebase();
   if (!isFirebaseConfigured()) {
     console.log("[seed] Firebase admin not configured — skipping demo accounts in Firebase.");
     console.log("[seed] You can still sign in with your own Google account.");
@@ -215,6 +217,7 @@ async function main() {
     console.error("MONGODB_URI is missing. Copy backend/.env.example to backend/.env first.");
     process.exit(1);
   }
+  ensureWorkingDns();
   await mongoose.connect(process.env.MONGODB_URI);
   console.log("[seed] connected to MongoDB");
 
